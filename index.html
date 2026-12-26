@@ -22,7 +22,7 @@ button:active{transform:translateY(3px) scale(.97);box-shadow:none;background:va
 .scroll{max-height:300px;overflow:auto}
 #games button{display:block;width:100%;text-align:left;margin-bottom:7px}
 .wrap{display:flex;gap:8px}#bar{width:14px;display:flex;flex-direction:column;justify-content:flex-end;background:#111}
-#fill{height:50%;background:#fff;transition:height .3s}
+#fill{height:50%;background:#fff;transition:height .7s cubic-bezier(.3,1.3,.5,1)}
 .stage{position:relative;flex:1;container-type:inline-size}
 #board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1}
 .sq{position:relative;background:var(--light);display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
@@ -49,7 +49,7 @@ a{color:var(--accent)}
 .c8{border-top:4px solid #c5d481}.c8 h2{color:#c5d481}
 [hidden]{display:none!important}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}nav button.on{background:var(--accent);color:#17262b}
-.tab{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.tab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;align-items:start}
 #review{grid-template-columns:minmax(0,560px) minmax(0,1fr)}
 @media(max-width:980px){#review{grid-template-columns:1fr}}
 select{font:inherit;padding:8px;border-radius:6px}
@@ -61,8 +61,9 @@ select{font:inherit;padding:8px;border-radius:6px}
 #demo{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;max-width:420px;margin:auto}
 .card{transition:transform .2s,box-shadow .2s}
 .card:not(.mid):hover{transform:translateY(-3px);box-shadow:0 8px 20px #0006}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}}
-.tab>*{animation:rise .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}}
+.tab>*{animation:rise .45s cubic-bezier(.2,.8,.3,1) backwards}
+.tab>:nth-child(2){animation-delay:.07s}.tab>:nth-child(3){animation-delay:.14s}.tab>:nth-child(n+4){animation-delay:.2s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .player{display:flex;justify-content:space-between;gap:8px;padding:6px 2px}
 .player time{background:#1f1e1d;padding:2px 10px;border-radius:5px;font-variant-numeric:tabular-nums}
@@ -177,6 +178,59 @@ body[data-board=midnight] .sq{box-shadow:inset 0 0 0 1px #c3b0f055}
 .sq:focus-visible{outline:4px solid #d97757;outline-offset:-4px;z-index:2}
 #pgnin{width:100%;box-sizing:border-box;margin:10px 0;border-radius:8px;border:1px solid #55534e;background:#1f1e1d;color:var(--ink);padding:10px;font:13px ui-monospace,monospace}
 #paste summary{cursor:pointer;font-weight:700}
+.hero{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:20px;background:linear-gradient(135deg,#3a332f,var(--panel) 60%)}
+.demowrap{flex:1 1 300px;max-width:480px;margin:auto;min-width:0}.hero #demo{width:100%;max-width:none}
+.demowrap h3{margin:0 0 8px}#demomove{min-height:3em;margin:8px 0}
+.herotext{flex:1 1 280px}.herotext h1{font-size:clamp(1.6rem,3.5vw,2.6rem);line-height:1.15;margin:0 0 10px}
+#herof{display:flex;flex-wrap:wrap;gap:8px}#herof[hidden]{display:none}#herouser{flex:1 1 180px;min-width:0;padding:12px;font-size:1.05rem;border-radius:8px;border:0}
+.sq.check{animation:check 1s ease-in-out infinite}
+@keyframes check{50%{box-shadow:inset 0 0 22px 8px #e0344f}0%,100%{box-shadow:inset 0 0 8px 2px #e0344f}}
+.spark{position:fixed;width:9px;height:9px;margin:-4px;border-radius:2px;pointer-events:none;z-index:30}
+.face{width:56px;height:62px;flex:none;animation:hello .4s ease-out}
+@keyframes hello{from{transform:translateY(8px);opacity:0}}
+.bubble{background:#f6e7c8;color:#262624;border-radius:12px;padding:8px 12px;position:relative;font-weight:600}
+.bubble::before{content:"";position:absolute;left:22px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#f6e7c8}
+.skel{height:34px;margin:8px 0;border-radius:8px;background:linear-gradient(100deg,#3a3936 30%,#4d4b46 50%,#3a3936 70%) 0 0/300% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.tab>*,.face,.skel,.sq.check{animation:none}.sq.check{box-shadow:inset 0 0 14px 5px #e0344f}#fill{transition:none}}
+/* one username box at a time */
+body:has(#home:not([hidden]) #herof:not([hidden])) #form{display:none}
+#herof label{flex-basis:100%}
+@media(max-width:700px){.herotext{order:-1}.demowrap{flex-basis:100%}}
+/* the hero already says what to do */
+body:has(#home:not([hidden]) #herof:not([hidden])) #status.idle{display:none}
+body[data-time=morning]{--panel:#2e3438;background:#242a2e}
+body[data-time=evening]{--panel:#383029;background:#2c2521}
+body[data-time=night]{--panel:#2a2a34;background:#1e1e27}
+body{transition:background-color 1s}
+body[data-time=morning] .top{background:#242a2e}body[data-time=evening] .top{background:#2c2521}body[data-time=night] .top{background:#1e1e27}
+#buddy{position:fixed;right:14px;bottom:14px;z-index:9;display:flex;align-items:flex-end;gap:8px}
+#buddy[hidden],#buddysay[hidden]{display:none}
+#buddybtn{background:none;border:0;box-shadow:none;padding:0;margin:0}
+#buddysay{max-width:230px;background:#f6e7c8;color:#262624;border-radius:14px 14px 2px 14px;padding:10px 12px;font-weight:600;margin-bottom:24px;box-shadow:0 6px 18px #0008;animation:hello .3s ease-out}
+@media(max-width:700px){#buddy{bottom:92px;right:8px}#buddybtn .face{width:44px;height:49px}}
+#botcard,#rface{display:flex;align-items:center;gap:10px}#botcard[hidden]{display:none}#botcard .bubble{margin:0}#botcard .bubble::before{display:none}
+#result{border:0;border-radius:16px;background:var(--panel,#30302e);color:var(--ink);padding:20px;width:min(380px,90vw);text-align:center}
+#result::backdrop{background:#000a}#result .row{justify-content:center}#rface{justify-content:center}#rbody .tile{margin:8px 0}
+#badgelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.medal{background:#1f1e1d;border-radius:10px;padding:10px;text-align:center;opacity:.45}.medal span{display:block;font-size:2rem;filter:grayscale(1)}.medal b,.medal small{display:block}
+.medal.got{opacity:1;box-shadow:inset 0 0 0 2px #f2b84b}.medal.got span{filter:none}
+@media(max-width:700px){
+#side{gap:4px;padding-left:4px;padding-right:4px}
+#side button,.slim #side button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;gap:2px}
+#side button .label{font-size:.62rem;letter-spacing:-.02em;max-width:100%;overflow:hidden}
+#side button svg{flex:none}
+#buddysay{max-width:170px;font-size:.8rem;padding:7px 10px;margin-bottom:16px}
+#buddybtn .face{width:36px;height:40px}
+}
+.hero{min-width:0;box-sizing:border-box}.herotext{min-width:0}
+@media(max-width:360px){#side button .label{font-size:.54rem}.hero{padding:12px}.herotext{flex-basis:100%}}
+.studyrow{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.studyrow .board{flex:1 1 260px;max-width:420px;width:100%;margin:0}.studytext{flex:1 1 240px;min-width:0}
+.studytext ul{padding-left:18px}#einfo{font-weight:700}
+#xtoken{flex:1 1 180px;min-width:0;padding:8px;border-radius:8px;border:0}#xkey{margin-bottom:12px}#xkey summary{cursor:pointer;font-weight:700}
+#xmoves .xrow{display:grid;grid-template-columns:3.5em 6em 1fr;align-items:center;gap:8px;width:100%;margin:0 0 6px;text-align:left}
+.xrow i{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#171715}.xrow u:nth-child(1){background:#f0eee6}.xrow u:nth-child(2){background:#8a877f}.xrow u:nth-child(3){background:#55524c}
 </style>
 </head>
 <body>
@@ -198,12 +252,24 @@ body[data-board=midnight] .sq{box-shadow:inset 0 0 0 1px #c3b0f055}
 </header>
 </div>
 <details id="styles"><summary>🎨 Board and piece style</summary>
-  <h3>Pieces</h3><div class="row" id="psets"></div><h3>Board</h3><div class="row" id="bsets"></div></details>
-<p id="status" role="status">Enter a username to begin.</p>
+  <h3>Pieces</h3><div class="row" id="psets"></div><h3>Board</h3><div class="row" id="bsets"></div>
+  <p><label><input type="checkbox" id="showcoach" checked> Show the coach on every tab</label><br>
+  <label><input type="checkbox" id="daytheme" checked> Change colours with the time of day</label><br>
+  <label><input type="checkbox" id="newengine" checked> Stronger Stockfish (about 7 MB to download once)</label></p></details>
+<p id="status" class="idle" role="status">Enter a username to begin.</p>
 <div id="note" role="status"></div>
 <div id="load" hidden role="progressbar" aria-label="Stockfish progress"><div class="track"><div class="fill"></div></div><span></span></div>
 <main>
   <div class="tab" id="home">
+    <section class="card mid hero" id="hero">
+      <div class="demowrap"><div class="nowshowing"><h3 id="demotitle">Famous game</h3></div><div id="demo"></div><p id="demomove"></p><div class="row"><button id="another">Show another game</button><button id="mine" hidden>My highlights</button></div></div>
+      <div class="herotext">
+        <h1 id="herotitle">Find out where your game went wrong.</h1>
+        <p id="herosub">Type your Chess.com username and get every game reviewed.</p>
+        <form id="herof"><input id="herouser" placeholder="Chess.com username" aria-label="Chess.com username" required><button>Review my games</button><label><input type="checkbox" id="heroremember"> Remember me</label></form>
+        <div class="row" id="heroacts" hidden><button id="herolast">Review last game</button><button id="herotrain">Practise mistakes</button></div>
+      </div>
+    </section>
     <section class="card c3" style="grid-column:1/-1"><details id="paste"><summary>📋 Review any game: paste a PGN or FEN</summary>
       <textarea id="pgnin" rows="5" aria-label="PGN or FEN" placeholder="Paste a game (PGN) or a position (FEN) here"></textarea>
       <div class="row"><button id="pgnopen">Open it</button></div><p id="pgnmsg" role="status"></p></details></section>
@@ -214,7 +280,6 @@ body[data-board=midnight] .sq{box-shadow:inset 0 0 0 1px #c3b0f055}
       <div id="games" class="scroll">Your games will appear here.</div></section>
     <div>
       <section class="card c5"><h2>At a glance</h2><div id="tiles">Load your games to see your form.</div></section>
-      <section class="card c6"><h2 id="demotitle">Famous game</h2><div id="demo"></div><p id="demomove"></p><button id="another">Show another game</button></section>
     </div>
   </div>
   <div class="tab" id="review">
@@ -253,15 +318,16 @@ body[data-board=midnight] .sq{box-shadow:inset 0 0 0 1px #c3b0f055}
     </div>
   </div>
   <div class="tab" id="stats">
-    <section class="card c3" style="grid-column:1/-1"><h2>Backup</h2>
-      <p>Your reviews and progress live only in this browser. Save a backup file to keep them or move them to another device.</p>
-      <div class="row"><button id="export">⬇ Save backup</button><button id="import">⬆ Restore backup</button><input type="file" id="importfile" accept=".json,application/json" hidden></div>
-      <p id="backupmsg" role="status"></p></section>
+    <section class="card c5" style="grid-column:1/-1"><h2>Streak and badges</h2><p id="streakline"></p><div id="badgelist"></div></section>
     <section class="card c6"><h2>Your progress</h2><div id="progress">Analyse some games to start tracking.</div></section>
     <section class="card c2"><h2>Chess.com stats</h2><div id="profile">Load a player to see.</div></section>
     <section class="card c7"><h2>Rating trend</h2><div id="rating">Load games to see.</div></section>
     <section class="card c4"><h2>Results by time control</h2><div id="record">Load games to see.</div></section>
     <section class="card c8"><h2>Openings</h2><div id="openings">Load games to see.</div></section>
+    <section class="card c3" style="grid-column:1/-1"><h2>Backup</h2>
+      <p>Your reviews and progress live only in this browser. Save a backup file to keep them or move them to another device.</p>
+      <div class="row"><button id="export">⬇ Save backup</button><button id="import">⬆ Restore backup</button><input type="file" id="importfile" accept=".json,application/json" hidden></div>
+      <p id="backupmsg" role="status"></p></section>
   </div>
   <div class="tab" id="training">
     <section class="card c5" style="grid-column:1/-1"><h2>Mistake trainer</h2>
@@ -273,6 +339,11 @@ body[data-board=midnight] .sq{box-shadow:inset 0 0 0 1px #c3b0f055}
         <button id="newpuzzle">New puzzle</button><button id="hint">Hint</button><button id="solve">Show solution</button></div>
       <div id="pinfo">Press New puzzle to get one from Lichess.</div>
       <div id="pboard" class="board"></div></section>
+    <section class="card c2 study" style="grid-column:1/-1"><h2>Endgames and lessons</h2>
+      <div class="row tools" id="elist"></div>
+      <div class="studyrow"><div id="eboard" class="board"></div>
+        <div class="studytext"><h3 id="etitle"></h3><ul id="ehow"></ul><p id="einfo" role="status"></p>
+          <div class="row"><button id="eagain">Start again</button></div></div></div></section>
   </div>
   <div class="tab" id="play">
     <section class="card mid">
@@ -283,7 +354,7 @@ body[data-board=midnight] .sq{box-shadow:inset 0 0 0 1px #c3b0f055}
     <section class="card c1"><h2>Play</h2>
       <p>Play a friend on this device, or take on Stockfish. Tap or drag the pieces.</p>
       <div class="row"><select id="opp" aria-label="Opponent"><option value="human">Two players</option><option value="cpu">Against Stockfish</option></select>
-        <select id="strength" aria-label="Stockfish level" hidden><option>Beginner</option><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Maximum</option></select>
+        <select id="strength" aria-label="Stockfish level" hidden><option value="Beginner">Pip (beginner)</option><option value="Easy">Bea (easy)</option><option value="Medium" selected>Marlo (medium)</option><option value="Hard">Vera (hard)</option><option value="Maximum">Titan (maximum)</option></select>
         <select id="mycolour" aria-label="Your colour" hidden><option value="w">You play White</option><option value="b">You play Black</option></select></div>
       <div class="row"><input id="wname" placeholder="White's name"><input id="bname" placeholder="Black's name"></div>
       <div class="row"><select id="tc" aria-label="Time control"><option value="0+0">No clock</option><option value="180+2">3 min + 2 sec</option><option value="300+0">5 min</option><option value="600+0" selected>10 min</option><option value="900+10">15 min + 10 sec</option></select>
@@ -291,6 +362,7 @@ body[data-board=midnight] .sq{box-shadow:inset 0 0 0 1px #c3b0f055}
       <label id="fliplabel"><input type="checkbox" id="autoflip"> Turn the board after each move</label>
       <div class="row"><button id="newlocal">Start new game</button><button id="undo">Take back</button><button id="pause">Pause</button></div>
       <div class="row"><button id="resign">Resign</button><button id="agree">Agree a draw</button><button id="review-local">Analyse this game</button></div>
+      <div id="botcard" hidden><div id="botface"></div><p id="botsay" class="bubble"></p></div>
       <div id="lstatus" role="status">Press Start new game.</div>
       <div id="lmoves"></div></section>
   </div>
@@ -306,6 +378,14 @@ body[data-board=midnight] .sq{box-shadow:inset 0 0 0 1px #c3b0f055}
     <section class="card c4"><h2>Popular openings</h2>
       <div class="row"><button id="owhite">White</button><button id="oblack">Black</button></div>
       <div id="olist"></div><h3>Lines and traps</h3><div class="row" id="obranches"></div><p id="ostats"></p></section>
+    <section class="card c8 study" style="grid-column:1/-1"><h2>Opening explorer</h2>
+      <p>See what people really play from any position, using Lichess's game data.</p>
+      <details id="xkey"><summary>Connect to Lichess (needed once)</summary>
+        <p>Lichess now asks for a free personal token. <a href="https://lichess.org/account/oauth/token/create" target="_blank" rel="noopener">Create one here</a>, leave every box unticked, and paste it below. It's saved in this browser only, so never put it in your code.</p>
+        <div class="row"><input id="xtoken" type="password" autocomplete="off" aria-label="Lichess token" placeholder="Paste your token"><button id="xsave">Save</button><button id="xforget">Forget it</button></div></details>
+      <div class="studyrow"><div id="xboard" class="board"></div>
+        <div class="studytext"><div class="row"><select id="xdb" aria-label="Games to search"><option value="lichess">All Lichess players</option><option value="masters">Masters</option></select><button id="xback">◀ Back</button><button id="xreset">Reset</button></div>
+          <h3 id="xname"></h3><p id="xinfo" role="status"></p><div id="xmoves"></div></div></div></section>
   </div>
   <div class="tab" id="mini">
     <section class="card mid"><div id="mboard" class="board"></div></section>
@@ -323,6 +403,9 @@ body[data-board=midnight] .sq{box-shadow:inset 0 0 0 1px #c3b0f055}
     </div>
   </div>
 </main>
+<div id="buddy" hidden><div id="buddysay" role="status" hidden></div><button id="buddybtn" aria-label="Ask the coach for a tip"></button></div>
+<dialog id="result" aria-labelledby="rtitle"><h2 id="rtitle"></h2><div id="rface"></div><div id="rbody" role="status"></div>
+  <div class="row"><button id="rematch">Rematch</button><button id="ranalyse">Analyse game</button><button id="rclose">Close</button></div></dialog>
 <div id="announce" class="sr" aria-live="polite"></div>
 <p><small>Postmortem Chess is not affiliated with or endorsed by Chess.com.</small></p>
 <p><small>Analysis by <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (GPL). Piece sets from <a href="https://github.com/lichess-org/lila/blob/master/COPYING.md">Lichess</a>: Chessnut by Alexis Luengas (Apache 2.0), Cburnett by Colin M.L. Burnett and Merida by Armando Hernandez Marroquin (GPLv2+), Fantasy by Maurizio Monge (MIT), Pixel by therealqtpi (AGPLv3+).</small></p>
@@ -418,6 +501,7 @@ $("rate").onclick = () => {
   draw();
 };
 
+let swept = "";
 function draw() {
   const reviewing = mode === "review";
   const pos = reviewing ? new Chess(fenAt(ply)) : live;
@@ -431,10 +515,11 @@ function draw() {
   else $("rinfo").textContent = "";
   $("board").innerHTML = squares.map(({ p, name, dark }) => {
     const hit = last && (name === last.from || name === last.to);
+    const check = p?.type === "k" && p.color === pos.turn() && pos.inCheck();
     const img = p ? `<img alt="${p.color}${p.type}" src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/${window.pieceSet || "chessnut"}/${p.color}${p.type.toUpperCase()}.svg">` : "";
     const can = targets.includes(name);
     const label = rating && can ? rated.map[name] : res && last.to === name ? res.label : null;
-    return `<div class="sq${dark ? " d" : ""}${hit ? " last" : ""}${sel === name ? " sel" : ""}${can ? " dot" : ""}" data-sq="${name}">${img}${label ? badge(label) : ""}</div>`;
+    return `<div class="sq${dark ? " d" : ""}${hit ? " last" : ""}${sel === name ? " sel" : ""}${can ? " dot" : ""}${check ? " check" : ""}" data-sq="${name}">${img}${label ? badge(label) : ""}</div>`;
   }).join("");
   $("top").innerHTML = playerBar(flipped ? "w" : "b", pos);
   $("bottom").innerHTML = playerBar(flipped ? "b" : "w", pos);
@@ -454,6 +539,12 @@ function draw() {
   }
   $("arrow").innerHTML = arrow;
   drawGraph();
+  react();
+  const done = results.length && results.length === details.length ? current?.url : "";
+  if (done && done !== swept && !calm.matches && !$("review").hidden) {
+    swept = done;
+    $("graph").animate([{ clipPath:"inset(0 100% 0 0)" }, { clipPath:"inset(0 0 0 0)" }], { duration:1100, easing:"ease-out" });
+  }
   [...$("moves").children].forEach((b, i) => {
     b.className = i === ply - 1 ? "on" : "";
     b.innerHTML = `${Math.floor(i / 2) + 1}${i % 2 ? "..." : "."} ${details[i].san} ${results[i] ? badge(results[i].label) : ""}`;
@@ -489,6 +580,7 @@ function load(g) {
 }
 function save(g, data) {
   addCards(g, data);
+  if (data.some(r => r.label === "Brilliant" && g[r.color === "w" ? "white" : "black"].username.toLowerCase() === username)) earn({ brilliant:1 });
   try { localStorage.setItem("review2:" + g.url, JSON.stringify(data)); } catch {}
 }
 
@@ -571,9 +663,12 @@ $("form").onsubmit = async e => {
   const user = username = $("user").value.trim().toLowerCase();
   stopAnalysis();
   $("weak").textContent = "Finds patterns across your games.";
-  $("profile").textContent = "Loading...";
+  $("profile").innerHTML = skeleton(4);
   playerStats(user);
+  $("status").classList.remove("idle");
   $("status").textContent = "Loading games...";
+  $("games").innerHTML = skeleton(8);
+  $("tiles").innerHTML = skeleton(4);
   try {
     const { archives } = await getJSON(`https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/archives`);
     games = [];
@@ -596,15 +691,54 @@ $("form").onsubmit = async e => {
     openingStats();
     drawProgress();
     glance(games, user);
+    greet(user);
     $("status").textContent = `Loaded ${games.length} games.`;
     try { $("remember").checked ? localStorage.setItem("username", user) : localStorage.removeItem("username"); } catch {}
-  } catch (err) { $("status").textContent = err.message; }
+  } catch (err) {
+    $("status").textContent = err.message;
+    games = [];
+    $("games").textContent = "Your games will appear here.";
+    $("tiles").textContent = "Load your games to see your form.";
+  }
 };
 
+const NEW_ENGINE = "https://cdn.jsdelivr.net/npm/stockfish@18.0.8/bin/stockfish-18-lite-single";
+const OLD_ENGINE = "https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js";
+let newFailed = false;
+// looks like a Worker, but switches to the old engine if the new one can't start
 function startEngine() {
-  const src = 'importScripts("https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js");';
-  const w = new Worker(URL.createObjectURL(new Blob([src], { type:"text/javascript" })));
-  w.postMessage("setoption name MultiPV value 2");
+  let real, ready = false, stopped = false, patience;
+  const waiting = [];
+  const w = {
+    onmessage:null, onerror:null,
+    postMessage(m) { ready ? real.postMessage(m) : waiting.push(m); },
+    terminate() { stopped = true; clearTimeout(patience); real?.terminate(); }
+  };
+  const boot = modern => {
+    if (stopped) return;
+    let url = URL.createObjectURL(new Blob([`importScripts("${modern ? NEW_ENGINE + ".js" : OLD_ENGINE}");`], { type:"text/javascript" }));
+    // the new engine needs telling where its .wasm file is
+    if (modern) url += "#" + encodeURIComponent(NEW_ENGINE + ".wasm");
+    const giveUp = () => {
+      clearTimeout(patience); real.terminate();
+      if (!modern) return w.onerror?.(new Error("Stockfish failed to load."));
+      newFailed = true; boot(false);
+    };
+    real = new Worker(url);
+    real.onerror = e => { e.preventDefault?.(); ready ? w.onerror?.(e) : giveUp(); };
+    real.onmessage = ({ data }) => {
+      if (ready) return w.onmessage?.({ data });
+      if (data !== "uciok") return;
+      ready = true; clearTimeout(patience);
+      real.postMessage("setoption name MultiPV value 2");
+      waiting.splice(0).forEach(m => real.postMessage(m));
+    };
+    patience = setTimeout(giveUp, modern ? 45000 : 30000);
+    real.postMessage("uci");
+  };
+  let wanted = true;
+  try { wanted = !localStorage.getItem("oldengine"); } catch {}
+  boot(wanted && !newFailed && typeof WebAssembly === "object");
   return w;
 }
 const chance = cp => 1 / (1 + Math.exp(-0.00368 * cp));
@@ -704,17 +838,44 @@ function drawGraph() {
     ${ply ? `<line x1="${x(ply)}" y1="0" x2="${x(ply)}" y2="160" stroke="#d97757" stroke-width="2"/>` : ""}
     ${results.map((r, i) => GRAPH_MARKS.includes(r.label) ? `<circle cx="${x(i + 1)}" cy="${y(r.win)}" r="${r.label === "Good" ? 3 : 5.5}" fill="${STYLE[r.label][1]}" stroke="#1f1e1d" stroke-width="1"><title>${details[i].san}: ${r.label}</title></circle>` : "").join("")}`;
 }
+// a little pawn: eyes and mouth for each mood, always gentle
+const FACES = {
+  Brilliant:["happy","M22 27q6 8 12 0z"], Great:["happy","M22 27q6 7 12 0"], Best:["open","M22 27q6 6 12 0"],
+  Good:["open","M23 28q5 4 10 0"], Inaccuracy:["open","M24 29q4 2 8 0"], Mistake:["open","M24 29h8"],
+  Blunder:["open","M24 30q4-3 8 0"], Thinking:["up","M25 29q3 2 6 0"]
+};
+const SAYS = {
+  Brilliant:["Wow, that was beautiful!", "What a move! I love it.", "You should be proud of that one."],
+  Great:["Lovely find!", "Nicely spotted!", "That was just what you needed."],
+  Best:["Spot on!", "Perfect, well done.", "Great choice.", "You've got this."],
+  Good:["Nice and steady.", "Good move!", "Looking good."],
+  Inaccuracy:["Nearly! There was a slightly better one.", "Not bad. Want to see another idea?"],
+  Mistake:["That's okay, let's look at it together.", "Good one to learn from."],
+  Blunder:["Don't worry, everyone does this one.", "No stress. Now you'll spot it next time.", "Chin up, let's find a better move."]
+};
+function face(mood, fill = "#f6e7c8") {
+  const [eyes, mouth] = FACES[mood];
+  const look = eyes === "happy"
+    ? '<path d="M18 22q3-4 6 0M32 22q3-4 6 0" fill="none" stroke="#3b3531" stroke-width="2.4" stroke-linecap="round"/>'
+    : [21, 35].map(x => `<circle cx="${x}" cy="${eyes === "up" ? 19 : 21}" r="3" fill="#3b3531"/><circle cx="${x + 1}" cy="${eyes === "up" ? 18 : 20}" r="1" fill="#fff"/>`).join("");
+  return `<svg class="face" viewBox="0 0 56 62" aria-hidden="true">
+    <path d="M17 36q-1 12-9 18h40q-8-6-9-18z" fill="${fill}"/><rect x="5" y="52" width="46" height="8" rx="4" fill="#e9d3a8"/>
+    <circle cx="28" cy="22" r="19" fill="${fill}"/>
+    <ellipse cx="16" cy="28" rx="4" ry="2.5" fill="#f2a58e" opacity=".7"/><ellipse cx="40" cy="28" rx="4" ry="2.5" fill="#f2a58e" opacity=".7"/>
+    ${look}<path d="${mouth}" fill="${mouth.endsWith("z") ? "#3b3531" : "none"}" stroke="#3b3531" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
 function coach(i) {
   const r = results[i], m = details[i];
-  if (!r) return `<p>${ply && !results.length ? "Stockfish is analysing your game." : "Step through the game, or move any piece to try an idea."}</p>`;
+  if (!r) return `<div class="verdict">${face("Thinking")}<p>${ply && !results.length ? "Stockfish is analysing your game." : "Step through the game, or move any piece to try an idea."}</p></div>`;
   const [icon, colour] = STYLE[r.label];
   const chances = Math.round(r.win * 100);
   const score = r.mateAfter != null ? `Mate in ${Math.abs(r.mateAfter)}` : `White ${chances}%`;
   const line = r.label === "Best" || r.label === "Brilliant" || r.label === "Great" ? [] : sanLine(m.before, r.line).slice(0, 6);
   return `<div class="verdict" style="border-color:${colour}">
-      <span class="big" style="background:${colour}">${icon}</span>
+      ${face(r.label)}
       <div><b>${m.san}</b><br><span style="color:${colour}">${r.label}</span></div>
       <span class="score">${score}</span></div>
+    <p class="bubble">${SAYS[r.label][i % SAYS[r.label].length]}</p>
     <p>${explain(i)}</p>
     ${line.length ? `<div class="chips"><span>Better:</span>${line.map(x => `<code>${x.san}</code>`).join("")}</div>` : ""}`;
 }
@@ -1054,6 +1215,7 @@ const famous = [
 ];
 let pick = -1, moveList = [];
 function newDemo() {
+  moments = null;
   let next;
   do next = Math.floor(Math.random() * famous.length); while (next === pick);
   pick = next;
@@ -1063,18 +1225,20 @@ function newDemo() {
   $("demomove").textContent = famous[pick][1];
   drawDemo();
 }
-let show = new Chess(), step = 0;
+let show = new Chess(), step = 0, moments = null;
 function drawDemo() {
   const last = show.history({ verbose:true }).at(-1);
   $("demo").innerHTML = show.board().flatMap((row, r) => row.map((p, c) => {
     const name = "abcdefgh"[c] + (8 - r);
     const hit = last && (name === last.from || name === last.to);
     const img = p ? `<img alt="" src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/${window.pieceSet || "chessnut"}/${p.color}${p.type.toUpperCase()}.svg">` : "";
-    return `<div class="sq${(r + c) % 2 ? " d" : ""}${hit ? " last" : ""}">${img}</div>`;
+    const check = p?.type === "k" && p.color === show.turn() && show.inCheck();
+    return `<div class="sq${(r + c) % 2 ? " d" : ""}${hit ? " last" : ""}${check ? " check" : ""}">${img}</div>`;
   })).join("");
 }
 setInterval(() => {
   if ($("home").hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (moments) return playMoment();
   if (step === moveList.length) return newDemo();
   try { show.move(moveList[step++]); } catch { return newDemo(); }
   drawDemo();
@@ -1089,8 +1253,9 @@ function boardHTML(game, flip, picked, last) {
   const targets = picked ? game.moves({ square:picked, verbose:true }).map(m => m.to) : [];
   return squares.map(({ p, name, dark }) => {
     const hit = last && (name === last.from || name === last.to);
+    const check = p?.type === "k" && p.color === game.turn() && game.inCheck();
     const img = p ? `<img alt="${p.color}${p.type}" src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/${window.pieceSet || "chessnut"}/${p.color}${p.type.toUpperCase()}.svg">` : "";
-    return `<div class="sq${dark ? " d" : ""}${hit ? " last" : ""}${picked === name ? " sel" : ""}${targets.includes(name) ? " dot" : ""}" data-sq="${name}">${img}</div>`;
+    return `<div class="sq${dark ? " d" : ""}${hit ? " last" : ""}${picked === name ? " sel" : ""}${targets.includes(name) ? " dot" : ""}${check ? " check" : ""}" data-sq="${name}">${img}</div>`;
   }).join("");
 }
 const lastMove = game => game.history({ verbose:true }).at(-1);
@@ -1164,12 +1329,26 @@ $("pboard").onclick = e => {
 // two players on one device
 const lg = { game:new Chess(), sel:null, time:{ w:0, b:0 }, base:0, inc:0, over:true, paused:false, started:0, bot:null, level:"" };
 const playerName = c => {
-  if (lg.bot) return c === lg.bot ? `Stockfish (${lg.level})` : $("wname").value.trim() || username || "You";
+  if (lg.bot) return c === lg.bot ? `${BOTS[lg.level].name} (${lg.level})` : $("wname").value.trim() || username || "You";
   return $(c === "w" ? "wname" : "bname").value.trim() || (c === "w" ? "White" : "Black");
 };
 const other = c => c === "w" ? "b" : "w";
 const flipLocal = () => lg.bot ? lg.bot === "w" : $("autoflip").checked && lg.game.turn() === "b";
 // Stockfish skill level and search depth for each setting
+const BOTS = {
+  Beginner:{ name:"Pip", fill:"#cfe8c4", hello:"Hi! I'm still learning, be nice.", take:"Ooh, I got one!", lose:"Aww, I liked that piece.", check:"Is that check? I did a check!", won:"I won?! Really?", lost:"You're so good!" },
+  Easy:{ name:"Bea", fill:"#f8d7e3", hello:"Let's have a fun game.", take:"I'll look after that for you.", lose:"Oh, nicely done.", check:"Check, friend.", won:"Good game! Another?", lost:"You got me. Well played." },
+  Medium:{ name:"Marlo", fill:"#f6e7c8", hello:"Ready when you are.", take:"Thanks, I'll have that.", lose:"Fair trade... I hope.", check:"Mind your king.", won:"That one's mine.", lost:"Solid. I'll want a rematch." },
+  Hard:{ name:"Vera", fill:"#cddcf5", hello:"Show me your best.", take:"You left that loose.", lose:"Interesting choice.", check:"Check.", won:"Study that one.", lost:"Impressive. Truly." },
+  Maximum:{ name:"Titan", fill:"#dccff2", hello:"I don't miss much.", take:"Expected.", lose:"All part of the plan.", check:"Check.", won:"As calculated.", lost:"That... was not calculated." }
+};
+function botSays(line, mood) {
+  $("botcard").hidden = !lg.bot;
+  if (!lg.bot) return;
+  const b = BOTS[lg.level];
+  $("botface").innerHTML = face(mood, b.fill);
+  $("botsay").textContent = b[line];
+}
 const LEVELS = { Beginner:[0, 1], Easy:[1, 2], Medium:[6, 5], Hard:[12, 9], Maximum:[20, 14] };
 let foe;
 function stopBot() { foe?.terminate(); foe = null; }
@@ -1178,7 +1357,7 @@ function botMove() {
   stopBot();
   const game = lg.game, fen = game.fen(), [skill, depth] = LEVELS[lg.level];
   const w = foe = startEngine();
-  $("lstatus").textContent = "Stockfish is thinking...";
+  $("lstatus").textContent = `${BOTS[lg.level].name} is thinking...`;
   w.onerror = () => { $("lstatus").textContent = "Stockfish couldn't load. Start a new game to try again."; };
   w.onmessage = ({ data }) => {
     if (!data.startsWith("bestmove") || w !== foe) return;
@@ -1202,6 +1381,8 @@ function botMove() {
 }
 function afterMove(move) {
   lg.sel = null; lg.time[move.color] += lg.inc;
+  if (lg.game.inCheck() && move.color === lg.bot) botSays("check", "Best");
+  else if (move.captured) botSays(move.color === lg.bot ? "take" : "lose", move.color === lg.bot ? "Great" : "Mistake");
   if (lg.game.isCheckmate()) return endLocal(`Checkmate. ${playerName(move.color)} wins.`);
   if (lg.game.isDraw()) return endLocal("Draw.");
   $("lstatus").textContent = `${playerName(lg.game.turn())} to move${lg.game.inCheck() ? ", and in check" : ""}.`;
@@ -1249,7 +1430,13 @@ function drawLocal() {
   $("lmoves").textContent = lg.game.history().map((m, i) => (i % 2 ? "" : `${i / 2 + 1}. `) + m).join(" ");
   drawClocks();
 }
-function endLocal(message) { stopBot(); lg.over = true; lg.sel = null; $("lstatus").textContent = message; drawLocal(); }
+function endLocal(message) {
+  stopBot(); lg.over = true; lg.sel = null; $("lstatus").textContent = message; drawLocal();
+  const human = lg.bot && other(lg.bot), won = human && message.includes(`${playerName(human)} wins`);
+  if (lg.bot && message.includes("wins")) botSays(won ? "lost" : "won", won ? "Mistake" : "Brilliant");
+  if (won) earn({ wins:1 });
+  setTimeout(() => resultCard(message, won), 900);
+}
 function tickClock() {
   const now = Date.now(), turn = lg.game.turn();
   if (!lg.over && !lg.paused && lg.base) {
@@ -1270,6 +1457,7 @@ $("newlocal").onclick = () => {
   $("pause").textContent = "Pause";
   $("lstatus").textContent = `${playerName("w")} to move.`;
   drawLocal();
+  botSays("hello", "Best");
   botMove();
 };
 const tapLocal = e => {
@@ -1681,6 +1869,7 @@ function grade(p, right) {
   c.step = right ? Math.min(c.step + 1, WAIT.length) : 0;
   c.due = Date.now() + (right ? WAIT[c.step - 1] : 1) * DAY;
   writeCards(cards);
+  if (right) { earn({ fixed:1 }); practised(); }
 }
 $("train").onclick = () => startPuzzles(dueCards().slice(0, 10).map(c => ({ ...c, card:true })), "Nothing is due right now.");
 $("reveal").onclick = () => {
@@ -1691,7 +1880,7 @@ $("reveal").onclick = () => {
 document.querySelector('nav [data-tab="training"]').addEventListener("click", drawTrainer);
 
 // ---------- backup ----------
-const ours = k => /^(review2:|mini:)|^(username|slim|unfinished|rushBest|pieces|board|cards)$/.test(k);
+const ours = k => /^(review2:|mini:)|^(username|slim|unfinished|rushBest|pieces|board|cards|badges|coachoff|plaintheme)$/.test(k);
 $("export").onclick = () => {
   try {
     const data = Object.fromEntries(Object.keys(localStorage).filter(ours).map(k => [k, localStorage.getItem(k)]));
@@ -1714,8 +1903,149 @@ $("importfile").onchange = async () => {
   } catch { $("backupmsg").textContent = "That file isn't a Postmortem Chess backup, or there's no room for it."; }
 };
 
+// ---------- endgames and lessons ----------
+const LESSONS = [
+  { name:"Queen mate", goal:"mate", fen:"8/8/8/4k3/8/8/8/3QK3 w - - 0 1", tips:["Use the queen to shrink the king's box.", "Bring your own king up to help.", "Check every move leaves him a square, or it's stalemate."] },
+  { name:"Rook mate", goal:"mate", fen:"8/8/8/4k3/8/8/8/R3K3 w - - 0 1", tips:["The rook cuts the king off along a line.", "Put your king opposite his, then check with the rook.", "If the rook is attacked, slide it far away on the same line."] },
+  { name:"Two rooks", goal:"mate", fen:"8/8/8/4k3/8/8/8/R3K2R w - - 0 1", tips:["Climb the ladder: one rook holds a line while the other checks.", "Your king isn't needed.", "Move a rook away sideways if the king gets close."] },
+  { name:"King and pawn", goal:"promote", fen:"4k3/8/4K3/4P3/8/8/8/8 w - - 0 1", tips:["Lead with your king, not your pawn.", "A king in front of its pawn escorts it home.", "Watch for stalemate near the end."] },
+  { name:"Outrun the king", goal:"promote", fen:"8/8/8/5k2/P7/8/8/7K w - - 0 1", tips:["Picture a square from the pawn to the last row.", "If the enemy king can't step into it, the pawn wins the race."] },
+  { name:"Hold the draw", goal:"draw", fen:"4k3/8/8/4P3/4K3/8/8/8 b - - 0 1", tips:["You're Black. Stay in front of the pawn.", "When their king steps forward, face it with yours.", "Retreat straight back, never to the side."] },
+  { name:"Lucena position", goal:"promote", fen:"1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1", tips:["Check the black king further away.", "Lift your rook to the fourth row.", "Walk your king out, then block the checks with the rook."] },
+  { name:"The fork", goal:"move", answer:"d5c7", fen:"r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1", tips:["A fork attacks two pieces at once.", "Find the knight move that hits the king and rook."] },
+  { name:"The pin", goal:"move", answer:"a1e1", fen:"4k3/4q3/8/8/8/8/5K2/R7 w - - 0 1", tips:["A pinned piece can't move without exposing something bigger.", "Pin the queen to her king, with your rook defended."] },
+  { name:"The skewer", goal:"move", answer:"a1a5", fen:"8/8/8/3k3q/8/8/8/R3K3 w - - 0 1", tips:["A skewer hits the big piece first, and the one behind falls.", "Check the king so the queen is left behind."] }
+];
+const GOALS = { mate:"Checkmate the black king.", promote:"Get your pawn to the last row safely.", draw:"Survive 20 moves or force a draw.", move:"Find the one winning move." };
+const eg = { game:new Chess(), lesson:LESSONS[0], sel:null, over:false, busy:false, moves:0, foe:null };
+const drawEnd = () => $("eboard").innerHTML = boardHTML(eg.game, eg.lesson.goal === "draw", eg.sel, lastMove(eg.game));
+function startLesson(lesson) {
+  eg.foe?.terminate();
+  Object.assign(eg, { game:new Chess(lesson.fen), lesson, sel:null, over:false, busy:false, moves:0, foe:null });
+  [...$("elist").children].forEach((b, i) => b.classList.toggle("on", LESSONS[i] === lesson));
+  $("etitle").textContent = lesson.name;
+  $("ehow").innerHTML = lesson.tips.map(t => `<li>${t}</li>`).join("");
+  $("einfo").textContent = GOALS[lesson.goal];
+  drawEnd();
+}
+function finishLesson(won, text) {
+  eg.over = true;
+  drawEnd();
+  $("einfo").textContent = won ? `Solved! ${text}` : `${text} Press Start again.`;
+}
+function tapEnd(e) {
+  const to = e.target.closest(".sq")?.dataset.sq;
+  if (!to || eg.over || eg.busy) return;
+  if (eg.game.get(to)?.color === eg.game.turn()) { eg.sel = to; return drawEnd(); }
+  if (!eg.sel) return;
+  let move;
+  try { move = eg.game.move({ from:eg.sel, to, promotion:"q" }); } catch { return; }
+  eg.sel = null; eg.moves++;
+  const goal = eg.lesson.goal;
+  if (goal === "move") {
+    if (move.from + move.to === eg.lesson.answer) return finishLesson(true, "That's the move.");
+    eg.game.undo(); drawEnd();
+    return void ($("einfo").textContent = "Not that one, try again.");
+  }
+  if (eg.game.isCheckmate()) return finishLesson(true, "Checkmate.");
+  if (eg.game.isDraw()) return finishLesson(goal === "draw", goal === "draw" ? "You held the draw." : "That's a draw.");
+  if (goal === "draw" && eg.moves >= 20) return finishLesson(true, "You held firm for 20 moves.");
+  drawEnd();
+  reply(move.promotion ? move.to : null);
+}
+function reply(promoted) {
+  const game = eg.game, fen = game.fen();
+  const w = eg.foe ??= startEngine();
+  eg.busy = true;
+  $("einfo").textContent = "Stockfish is thinking...";
+  w.onerror = () => { eg.busy = false; eg.foe = null; $("einfo").textContent = "Stockfish couldn't load. Press Start again."; };
+  w.onmessage = ({ data }) => {
+    if (!data.startsWith("bestmove") || w !== eg.foe || game !== eg.game || game.fen() !== fen) return;
+    const move = game.move(toMove(data.split(" ")[1]));
+    eg.busy = false;
+    if (game.isCheckmate()) return finishLesson(false, "Checkmate against you.");
+    if (promoted && move.to !== promoted) return finishLesson(true, "Your pawn made it through.");
+    if (game.isDraw()) return finishLesson(eg.lesson.goal === "draw", eg.lesson.goal === "draw" ? "You held the draw." : "That's a draw.");
+    if (eg.lesson.goal === "draw" && move.promotion && !game.moves({ verbose:true }).some(m => m.to === move.to))
+      return finishLesson(false, "Their pawn got through.");
+    $("einfo").textContent = GOALS[eg.lesson.goal];
+    drawEnd();
+  };
+  w.postMessage("setoption name MultiPV value 1");
+  w.postMessage("position fen " + fen);
+  w.postMessage("go depth 12");
+}
+for (const lesson of LESSONS) {
+  const b = document.createElement("button");
+  b.textContent = lesson.name;
+  b.onclick = () => startLesson(lesson);
+  $("elist").append(b);
+}
+$("eagain").onclick = () => startLesson(eg.lesson);
+startLesson(LESSONS[0]);
+dragAndTap($("eboard"), tapEnd);
+
+// ---------- opening explorer ----------
+const xp = { game:new Chess(), sel:null, job:0 };
+const liToken = () => { try { return localStorage.getItem("litoken"); } catch { return null; } };
+const drawExplorer = () => $("xboard").innerHTML = boardHTML(xp.game, false, xp.sel, lastMove(xp.game));
+async function explorePosition() {
+  const job = ++xp.job, key = liToken();
+  drawExplorer();
+  $("xmoves").textContent = ""; $("xname").textContent = "";
+  $("xkey").open = !key;
+  if (!key) return void ($("xinfo").textContent = "Connect to Lichess above to see the numbers. You can still move the pieces.");
+  $("xinfo").textContent = "Looking it up...";
+  try {
+    const res = await fetch(`https://explorer.lichess.org/${$("xdb").value}?fen=${encodeURIComponent(xp.game.fen())}&moves=10&topGames=0&recentGames=0`,
+      { headers:{ Authorization:`Bearer ${key}` } });
+    if (job !== xp.job) return;
+    if (!res.ok) throw new Error(res.status === 401 ? "Lichess didn't accept that token. Paste a new one." : res.status === 429 ? "Too many requests. Wait a minute and try again." : "Lichess couldn't answer just now.");
+    const data = await res.json();
+    if (job !== xp.job) return;
+    $("xname").textContent = data.opening?.name || "";
+    const total = data.white + data.draws + data.black;
+    $("xinfo").textContent = data.moves.length ? `${total.toLocaleString()} games. Bars show White wins, draws and Black wins.` : "No games found from here.";
+    for (const m of data.moves) {
+      const n = m.white + m.draws + m.black, part = x => Math.round(100 * x / n);
+      const b = document.createElement("button");
+      b.className = "xrow";
+      b.innerHTML = `<b></b><span>${n.toLocaleString()}</span><i><u style="width:${part(m.white)}%"></u><u style="width:${part(m.draws)}%"></u><u style="width:${part(m.black)}%"></u></i>`;
+      b.firstChild.textContent = m.san;
+      b.title = `White ${part(m.white)}%, draw ${part(m.draws)}%, Black ${part(m.black)}%`;
+      b.onclick = () => { try { xp.game.move(m.san); } catch { return; } xp.sel = null; explorePosition(); };
+      $("xmoves").append(b);
+    }
+  } catch (err) {
+    if (job === xp.job) $("xinfo").textContent = err instanceof TypeError ? "Couldn't reach Lichess. Check your connection." : err.message;
+  }
+}
+function tapExplore(e) {
+  const to = e.target.closest(".sq")?.dataset.sq;
+  if (!to) return;
+  if (xp.game.get(to)?.color === xp.game.turn()) { xp.sel = to; return drawExplorer(); }
+  if (!xp.sel) return;
+  try { xp.game.move({ from:xp.sel, to, promotion:"q" }); } catch { return; }
+  xp.sel = null;
+  explorePosition();
+}
+$("xsave").onclick = () => {
+  const key = $("xtoken").value.trim();
+  if (!key) return;
+  try { localStorage.setItem("litoken", key); } catch {}
+  $("xtoken").value = "";
+  explorePosition();
+};
+$("xforget").onclick = () => { try { localStorage.removeItem("litoken"); } catch {} explorePosition(); };
+$("xdb").onchange = explorePosition;
+$("xback").onclick = () => { xp.game.undo(); xp.sel = null; explorePosition(); };
+$("xreset").onclick = () => { xp.game = new Chess(); xp.sel = null; explorePosition(); };
+document.querySelector('nav [data-tab="book"]').addEventListener("click", explorePosition);
+drawExplorer();
+dragAndTap($("xboard"), tapExplore);
+
 // ---------- playing by keyboard and screen reader ----------
-const BOARDS = { board:tapReview, lboard:tapLocal, oboard:tapBook, mboard:e => window.miniTap(e), pboard:e => $("pboard").onclick(e) };
+const BOARDS = { board:tapReview, lboard:tapLocal, oboard:tapBook, mboard:e => window.miniTap(e), pboard:e => $("pboard").onclick(e), eboard:tapEnd, xboard:tapExplore };
 for (const [id, tap] of Object.entries(BOARDS)) {
   const board = $(id);
   let focus = "e2", before = null;
@@ -1771,6 +2101,245 @@ for (const [id, tap] of Object.entries(BOARDS)) {
 
 // ---------- offline ----------
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// ---------- coming alive ----------
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function skeleton(n) { return '<div class="skel" aria-hidden="true"></div>'.repeat(n); }
+
+$("herof").onsubmit = e => {
+  e.preventDefault();
+  $("user").value = $("herouser").value;
+  $("remember").checked = $("heroremember").checked;
+  $("form").requestSubmit();
+};
+// 5. a greeting once the games are in
+function greet(user) {
+  drawTrainer();
+  const hour = new Date().getHours(), due = dueCards().length;
+  const { them, result } = outcome(games[0], user);
+  $("herotitle").textContent = `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${games[0].white.username.toLowerCase() === user ? games[0].white.username : games[0].black.username}.`;
+  $("herosub").textContent = `${{ Won:"Nice one, you beat", Lost:"Last time out you lost to", Draw:"Your last game was a draw with" }[result]} ${them.username}.`
+    + (due ? ` ${due} of your mistakes ${due === 1 ? "is" : "are"} ready to practise.` : "");
+  $("herof").hidden = true;
+  $("heroacts").hidden = false;
+  $("herotrain").hidden = !due;
+  $("herolast").onclick = () => openGame(games[0], user);
+  highlights();
+}
+$("herotrain").onclick = () => $("train").click();
+
+// board reactions
+function sparks(el, colours, n, spread) {
+  if (calm.matches || !el.offsetParent) return;
+  const box = el.getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const dot = document.body.appendChild(document.createElement("i"));
+    dot.className = "spark";
+    dot.style.cssText = `left:${box.left + box.width / 2}px;top:${box.top + box.height / 2}px;background:${colours[i % colours.length]}`;
+    const angle = Math.random() * 2 * Math.PI, far = spread * (.4 + Math.random() * .6);
+    dot.animate([{ transform:"none", opacity:1 }, { transform:`translate(${Math.cos(angle) * far}px, ${Math.sin(angle) * far + 50}px) rotate(${Math.random() * 540}deg) scale(.3)`, opacity:0 }],
+      { duration:700 + Math.random() * 500, easing:"cubic-bezier(.15,.7,.4,1)" }).onfinish = () => dot.remove();
+  }
+}
+let reacted = "";
+function react() {
+  const res = mode === "review" && results[ply - 1];
+  const key = res ? `${current?.url} ${ply}` : "";
+  if (key === reacted) return;
+  reacted = key;
+  if (!res || $("review").hidden) return;
+  const square = $("board").querySelector(`[data-sq="${details[ply - 1].to}"]`);
+  if (res.label === "Blunder" && !calm.matches)
+    $("board").parentElement.animate([0, -10, 9, -7, 5, -2, 0].map(x => ({ transform:`translateX(${x}px)` })), { duration:420 });
+  if (square && ["Brilliant", "Great"].includes(res.label)) sparks(square, [STYLE[res.label][1], "#fff", "#f2b84b"], 22, 90);
+}
+// a burst whenever a status line announces a win or a solve
+for (const [status, board] of [["einfo", "eboard"], ["pinfo", "pboard"], ["minfo", "mboard"], ["lstatus", "lboard"], ["note", "board"]])
+  new MutationObserver(() => {
+    if (/Solved!|Checkmate|\bwins\b|^Correct!/.test($(status).textContent)) sparks($(board), ["#d97757", "#f2b84b", "#98d3a6", "#8fc1ee", "#eaa3c6"], 70, 260);
+  }).observe($(status), { childList:true });
+
+// 3. numbers count up when they arrive
+function countUp(el) {
+  const m = el.textContent.match(/^(\d+)(%?)$/);
+  if (!m || calm.matches) return;
+  const end = Number(m[1]), start = performance.now();
+  const step = now => {
+    const t = Math.min(1, Math.max(0, (now - start) / 800));
+    el.textContent = Math.round(end * (1 - (1 - t) ** 3)) + m[2];
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+for (const id of ["tiles", "profile", "summary"])
+  new MutationObserver(() => $(id).querySelectorAll(".tile b, td, b").forEach(countUp)).observe($(id), { childList:true });
+
+// ---------- your highlights on the home screen ----------
+function findHighlights() {
+  for (const g of games) {
+    const out = load(g), list = out && parse(g)?.details;
+    if (!list || list.length !== out.length) continue;
+    const { me, them } = outcome(g, username), colour = me === g.white ? "w" : "b";
+    const mine = out.map((r, i) => ({ ...r, move:list[i] })).filter(r => r.color === colour);
+    const rank = { Brilliant:3, Great:2, Best:1 };
+    const best = mine.filter(r => rank[r.label]).sort((a, b) => rank[b.label] - rank[a.label] || b.loss - a.loss)[0];
+    const worst = mine.filter(r => ["Mistake", "Blunder"].includes(r.label)).sort((a, b) => b.loss - a.loss)[0];
+    const found = [best && { ...best, title:"Your best move" }, worst && { ...worst, title:"The one to fix" }].filter(Boolean);
+    if (found.length) return { against:them.username, found };
+  }
+}
+function playMoment() {
+  const at = Math.floor(step / 3) % moments.found.length, m = moments.found[at];
+  // one beat on the position, two on the move
+  show = new Chess(m.move.before);
+  if (step % 3 || calm.matches) show.move(m.move.san);
+  step++;
+  drawDemo();
+  $("demomove").textContent = `${m.title}: ${m.move.san} (${m.label})`;
+}
+function highlights() {
+  const found = findHighlights();
+  $("mine").hidden = !found;
+  if (!found) return;
+  moments = found; step = 0;
+  $("demotitle").textContent = `Your last review, against ${found.against}`;
+  playMoment();
+}
+$("mine").onclick = highlights;
+document.querySelector('nav [data-tab="home"]').addEventListener("click", () => { if (!moments && games.length) highlights(); });
+
+// ---------- streaks and badges ----------
+function readBadges() {
+  try { return JSON.parse(localStorage.getItem("badges")) || {}; } catch { return {}; }
+}
+function writeBadges(b) {
+  try { localStorage.setItem("badges", JSON.stringify(b)); } catch {}
+}
+function earn(counts) {
+  const b = readBadges();
+  for (const [k, n] of Object.entries(counts)) b[k] = (b[k] || 0) + n;
+  writeBadges(b);
+}
+const dayNumber = back => new Date(Date.now() - back * DAY).toDateString();
+function practised() {
+  const b = readBadges();
+  if (b.last === dayNumber(0)) return;
+  b.streak = b.last === dayNumber(1) ? b.streak + 1 : 1;
+  b.best = Math.max(b.best || 0, b.streak);
+  b.last = dayNumber(0);
+  writeBadges(b);
+  buddySay(`Day ${b.streak} of your practice streak!`, "Great");
+}
+function drawBadges() {
+  const b = readBadges();
+  let reviewed = 0;
+  try { reviewed = Object.keys(localStorage).filter(k => k.startsWith("review2:")).length; } catch {}
+  const streak = [dayNumber(0), dayNumber(1)].includes(b.last) ? b.streak : 0;
+  $("streakline").textContent = `Practice streak: ${streak} day${streak === 1 ? "" : "s"}. Best: ${b.best || 0}. Solve any puzzle each day to keep it going.`;
+  $("badgelist").innerHTML = [
+    ["🔍", "First review", "Analyse a game", reviewed, 1], ["📚", "Student", "Analyse 10 games", reviewed, 10],
+    ["✨", "Brilliant!", "Play a brilliant move", b.brilliant, 1], ["🔧", "Fixer", "Fix 10 of your mistakes", b.fixed, 10],
+    ["🔥", "On a roll", "3-day streak", b.best, 3], ["🏆", "Dedicated", "7-day streak", b.best, 7],
+    ["🤖", "Bot beater", "Beat a computer opponent", b.wins, 1]
+  ].map(([icon, name, how, have = 0, need]) => `<div class="medal${have >= need ? " got" : ""}"><span>${icon}</span><b>${name}</b><small>${how}${have >= need ? " ✓" : ` (${have}/${need})`}</small></div>`).join("");
+}
+document.querySelector('nav [data-tab="stats"]').addEventListener("click", drawBadges);
+for (const id of ["pinfo", "minfo", "einfo"])
+  new MutationObserver(() => {
+    if (!/Solved!/.test($(id).textContent)) return;
+    practised();
+    buddySay("You solved it! Brilliant work.", "Brilliant");
+  }).observe($(id), { childList:true });
+
+// ---------- the coach who follows you around ----------
+const TIPS = {
+  home:["Welcome back! Load your games and we'll look at them together.", "Paste any PGN here and I'll review it."],
+  review:["Tap a point on the graph to jump to that move.", "Try Retry to replay your mistakes."],
+  stats:["Your badges live here. Which one's next?", "Save a backup now and then."],
+  training:["A few puzzles a day keeps the blunders away.", "Your own mistakes are the best puzzles."],
+  play:["Pick an opponent. Pip is the gentlest.", "Take your time, there's no rush."],
+  mini:["Fancy something silly? Try Atomic.", "Solo chess is great for spotting captures."],
+  book:["Pick one opening and learn it well.", "Practise the line until it feels easy."]
+};
+const visited = new Set();
+let quiet, tipCount = 0;
+const currentTab = () => document.querySelector(".tab:not([hidden])")?.id || "home";
+function buddySay(text, mood = "Best") {
+  if ($("buddy").hidden) return;
+  $("buddybtn").innerHTML = face(mood);
+  $("buddysay").textContent = text;
+  $("buddysay").hidden = false;
+  clearTimeout(quiet);
+  quiet = setTimeout(() => { $("buddysay").hidden = true; $("buddybtn").innerHTML = face("Best"); }, innerWidth < 700 ? 3000 : 5000);
+}
+$("buddybtn").onclick = () => {
+  if (!$("buddysay").hidden) return void ($("buddysay").hidden = true);
+  const list = TIPS[currentTab()];
+  buddySay(list[tipCount++ % list.length]);
+};
+for (const b of document.querySelectorAll("nav button[data-tab]"))
+  b.addEventListener("click", () => {
+    const id = b.dataset.tab;
+    $("buddysay").hidden = true;
+    // the review tab already has the coach, so it stays quiet there
+    if (id !== "review" && !visited.has(id)) { visited.add(id); buddySay(TIPS[id][0]); }
+  });
+
+// ---------- colours by time of day ----------
+function setTheme() {
+  const h = new Date().getHours();
+  document.body.dataset.time = !$("daytheme").checked ? "" : h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : h >= 17 && h < 21 ? "evening" : "night";
+}
+const flag = (key, box, apply) => {
+  try { $(box).checked = !localStorage.getItem(key); } catch {}
+  $(box).onchange = () => {
+    try { $(box).checked ? localStorage.removeItem(key) : localStorage.setItem(key, "1"); } catch {}
+    apply();
+  };
+  apply();
+};
+flag("plaintheme", "daytheme", setTheme);
+flag("oldengine", "newengine", () => { newFailed = false; bot?.terminate(); bot = null; rater?.terminate(); rater = null; rated = {}; });
+setInterval(setTheme, 600000);
+flag("coachoff", "showcoach", () => { $("buddy").hidden = !$("showcoach").checked; });
+$("buddybtn").innerHTML = face("Best");
+setTimeout(() => currentTab() === "home" && buddySay(`Hi! ${TIPS.home[0].replace("Welcome back! ", "")}`), 1200);
+
+// ---------- game over card ----------
+let resultJob = 0;
+async function resultCard(message, won) {
+  const job = ++resultJob, game = lg.game, moves = game.history({ verbose:true });
+  const sides = lg.bot ? [other(lg.bot)] : ["w", "b"];
+  $("rtitle").textContent = message;
+  $("rface").innerHTML = face(won ? "Brilliant" : "Best");
+  $("rbody").textContent = moves.length > 1 ? "Working out your accuracy..." : "That was a short one.";
+  if (!$("result").open) $("result").showModal();
+  if (moves.length < 2) return;
+  const w = startEngine(), rated = [];
+  const stale = () => job !== resultJob || lg.game !== game || !$("result").open;
+  try {
+    let before = await evaluate(w, moves[0].before, 8);
+    for (const [i, m] of moves.entries()) {
+      const after = await evaluate(w, m.after, 8);
+      if (stale()) return;
+      rated.push({ san:m.san, color:m.color, label:classify(m, before, after), loss:Math.max(0, (before.win - after.win) * (m.color === "w" ? 100 : -100)) });
+      before = after;
+      $("rbody").textContent = `Working out your accuracy... ${Math.round(100 * (i + 1) / moves.length)}%`;
+    }
+    const rank = { Brilliant:3, Great:2, Best:1 };
+    $("rbody").innerHTML = sides.map(c => {
+      const mine = rated.filter(r => r.color === c);
+      if (!mine.length) return "";
+      const best = mine.filter(r => rank[r.label]).sort((a, b) => rank[b.label] - rank[a.label])[0];
+      return `<div class="tile"><b>${Math.round(accuracy(mine))}%</b><span></span> accuracy${best ? `, best move <strong>${best.san}</strong>` : ""}, ${mine.filter(r => r.label === "Blunder").length} blunders</div>`;
+    }).join("");
+    [...$("rbody").querySelectorAll(".tile span")].forEach((el, i) => el.textContent = playerName(sides.filter(c => rated.some(r => r.color === c))[i]) + ":");
+  } catch { if (!stale()) $("rbody").textContent = "Accuracy couldn't be worked out."; }
+  finally { w.terminate(); }
+}
+$("rclose").onclick = () => $("result").close();
+$("rematch").onclick = () => { $("result").close(); $("newlocal").onclick(); };
+$("ranalyse").onclick = () => { $("result").close(); $("review-local").onclick(); };
 
 window.Lab = { Chess, famous };
 dragAndTap($("mboard"), e => window.miniTap(e));
@@ -1832,9 +2401,20 @@ function attacks(board, i) {
 const attacked = (board, sq, by) => board.some((p, i) => p && p.c === by && attacks(board, i).includes(sq));
 const other = c => c === "w" ? "b" : "w";
 
-// ---------- variants: atomic, antichess, horde ----------
+// ---------- variants: atomic, antichess, horde, hill, 960 ----------
+// a shuffled back row: bishops on opposite colours, king between the rooks
+function backRow() {
+  const row = Array(8).fill("");
+  const free = () => row.map((p, i) => p ? -1 : i).filter(i => i >= 0);
+  const place = (piece, spots) => row[spots[rnd(spots.length)]] = piece;
+  place("b", [0, 2, 4, 6]); place("b", [1, 3, 5, 7]);
+  place("q", free()); place("n", free()); place("n", free());
+  free().forEach((i, n) => row[i] = "rkr"[n]);
+  return row.join("");
+}
 function setup(kind) {
-  const rows = kind === "horde"
+  const back = kind === "960" ? backRow() : "";
+  const rows = back ? `${back}/pppppppp/8/8/8/8/PPPPPPPP/${back.toUpperCase()}` : kind === "horde"
     ? "rnbqkbnr/pppppppp/8/1PP2PP1/PPPPPPPP/PPPPPPPP/PPPPPPPP/PPPPPPPP"
     : "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
   const board = Array(64).fill(null);
@@ -1846,7 +2426,8 @@ function setup(kind) {
     }
   });
   const castle = kind === "antichess" ? "" : kind === "horde" ? "kq" : "KQkq";
-  return { kind, board, turn:"w", castle, ep:null };
+  const files = back ? { k:back.indexOf("k"), q:back.indexOf("r"), s:back.lastIndexOf("r") } : null;
+  return { kind, board, turn:"w", castle, ep:null, files };
 }
 function pseudo(s) {
   const { board, turn } = s, moves = [], dir = turn === "w" ? 8 : -8;
@@ -1867,7 +2448,21 @@ function pseudo(s) {
     } else {
       for (const a of attacks(board, i)) if (board[a]?.c !== turn) moves.push({ from:i, to:a });
     }
-    if (p.t === "k" && s.kind !== "antichess") {
+    if (p.t === "k" && s.kind === "960") {
+      // castle by moving the king onto its own rook
+      const base = turn === "w" ? 0 : 56, foe = other(turn);
+      if (i !== base + s.files.k) return;
+      for (const [flag, file, kingTo, rookTo] of [["k", s.files.s, 6, 5], ["q", s.files.q, 2, 3]]) {
+        const rook = base + file;
+        if (!s.castle.includes(turn === "w" ? flag.toUpperCase() : flag) || board[rook]?.t !== "r" || board[rook].c !== turn) continue;
+        const span = (a, b) => Array.from({ length:Math.abs(a - b) + 1 }, (_, n) => base + Math.min(a, b) + n);
+        const clear = [...span(s.files.k, kingTo), ...span(file, rookTo)].every(sq => sq === i || sq === rook || !board[sq]);
+        const without = board.slice();
+        without[i] = without[rook] = null;
+        if (clear && span(s.files.k, kingTo).every(sq => !attacked(without, sq, foe)))
+          moves.push({ from:i, to:rook, castle:[base + kingTo, base + rookTo] });
+      }
+    } else if (p.t === "k" && s.kind !== "antichess") {
       const base = turn === "w" ? 0 : 56, foe = other(turn);
       if (i !== base + 4) return;
       for (const [flag, rook, gap, path, to] of [["k", 7, [5, 6], [4, 5, 6], 6], ["q", 0, [1, 2, 3], [4, 3, 2], 2]]) {
@@ -1881,6 +2476,13 @@ function pseudo(s) {
   return moves;
 }
 function apply(s, m, promo = "q") {
+  if (m.castle) {
+    const board = s.board.slice(), king = board[m.from], rook = board[m.to];
+    board[m.from] = board[m.to] = null;
+    board[m.castle[0]] = king; board[m.castle[1]] = rook;
+    const lost = s.turn === "w" ? "KQ" : "kq";
+    return { ...s, board, turn:other(s.turn), ep:null, castle:[...s.castle].filter(f => !lost.includes(f)).join("") };
+  }
   const board = s.board.slice(), p = board[m.from], capture = board[m.to] || m.ep;
   board[m.from] = null;
   board[m.to] = p.t === "p" && (m.to > 55 || m.to < 8) ? { c:p.c, t:promo } : p;
@@ -1896,9 +2498,12 @@ function apply(s, m, promo = "q") {
     }
   }
   let castle = s.castle;
-  for (const [sq, flags] of [[4, "KQ"], [60, "kq"], [0, "Q"], [7, "K"], [56, "q"], [63, "k"]])
+  if (s.kind === "960") {
+    for (const [sq, flags] of [[s.files.k, "KQ"], [56 + s.files.k, "kq"], [s.files.q, "Q"], [s.files.s, "K"], [56 + s.files.q, "q"], [56 + s.files.s, "k"]])
+      if (m.from === sq || m.to === sq) castle = [...castle].filter(f => !flags.includes(f)).join("");
+  } else for (const [sq, flags] of [[4, "KQ"], [60, "kq"], [0, "Q"], [7, "K"], [56, "q"], [63, "k"]])
     if (m.from === sq || m.to === sq || !board[sq]) castle = [...castle].filter(f => !flags.includes(f)).join("");
-  return { kind:s.kind, board, turn:other(s.turn), castle, ep:m.double ? (m.from + m.to) / 2 : null };
+  return { kind:s.kind, files:s.files, board, turn:other(s.turn), castle, ep:m.double ? (m.from + m.to) / 2 : null };
 }
 const king = (board, c) => board.findIndex(p => p && p.c === c && p.t === "k");
 function inCheck(s, c) {
@@ -1929,6 +2534,7 @@ function outcome(s) {
   const side = c => c === "w" ? "White" : "Black", last = other(s.turn);
   if (s.kind === "atomic" && king(s.board, s.turn) < 0) return `${side(last)} blew up the king and wins.`;
   if (s.kind === "horde" && !s.board.some(p => p?.c === "w")) return "Black destroyed the horde and wins.";
+  if (s.kind === "hill" && [27, 28, 35, 36].includes(king(s.board, last))) return `${side(last)}'s king took the hill and wins.`;
   if (legal(s).length) return null;
   if (s.kind === "antichess") return `${side(s.turn)} wins by running out of moves.`;
   return inCheck(s, s.turn) ? `Checkmate. ${side(last)} wins.` : "Stalemate. It's a draw.";
@@ -1950,9 +2556,11 @@ function variant(kind, rules) {
   return {
     tap(i) {
       if (over) return;
-      if (s.board[i]?.c === s.turn) { sel = i; return draw(); }
       const move = legal(s).find(m => m.from === sel && m.to === i);
-      if (!move) return;
+      if (!move) {
+        if (s.board[i]?.c === s.turn) { sel = i; draw(); }
+        return;
+      }
       history.push([s, last]);
       s = apply(s, move, $("mpromo").value);
       sel = null; last = [move.from, move.to]; over = outcome(s);
@@ -2227,6 +2835,10 @@ function guess() {
 const HELP = {
   atomic:["Captures explode", "Blow up the enemy king, or checkmate it.",
     ["Every capture destroys both pieces and all non-pawns around that square.", "Kings can't capture, and you can't blow up your own king.", "Kings standing next to each other can't be checked."]],
+  hill:["Race your king to the middle", "Get your king to one of the four centre squares, or checkmate.",
+    ["The hill is d4, e4, d5 and e5.", "All the normal chess rules still apply.", "Keep your king safe on the way there."]],
+  "960":["Shuffled starting pieces", "Normal chess, but the back row is mixed up.",
+    ["Both sides get the same random setup.", "To castle, tap your king and then your rook.", "Press New round for a fresh setup."]],
   antichess:["Lose your pieces to win", "Get rid of all your pieces before your opponent does.",
     ["If you can capture, you must.", "There's no check: the king is just another piece.", "Running out of legal moves also wins."]],
   horde:["Pawn army against a full set", "White must checkmate. Black must capture every White piece.",
@@ -2248,6 +2860,8 @@ const GAMES = {
   atomic:["Atomic", () => variant("atomic", "Captures explode. Blow up the enemy king or checkmate it."), "Two players"],
   antichess:["Antichess", () => variant("antichess", "Captures are forced. Lose all your pieces to win."), "Two players"],
   horde:["Horde", () => variant("horde", "White's pawns must checkmate. Black must take them all."), "Two players"],
+  hill:["King of the Hill", () => variant("hill", ""), "Two players"],
+  "960":["Chess960", () => variant("960", ""), "Two players"],
   queens:["Eight queens", queens, "Solo"],
   solo:["Solo chess", solo, "Solo"],
   memory:["Memory board", memory, "Solo"],
@@ -2264,7 +2878,7 @@ function start(key = current) {
   $("mhow").innerHTML = HELP[key][2].map(t => `<li>${t}</li>`).join("");
   $("mlevel").hidden = !["solo", "memory", "dash"].includes(key);
   $("mpiece").hidden = $("mcheck").hidden = key !== "memory";
-  $("mpromo").hidden = !["atomic", "antichess", "horde"].includes(key);
+  $("mpromo").hidden = !["atomic", "antichess", "horde", "hill", "960"].includes(key);
   $("mundo").hidden = ["queens", "memory", "guess"].includes(key);
   $("mundo").textContent = key === "rush" ? "Retry" : ["solo", "dash"].includes(key) ? "Restart" : "Take back";
   score("");
@@ -2348,7 +2962,7 @@ setBoard(read("board") || "ice");
 // slide pieces to their new square whenever any board is redrawn
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  for (const id of ["board", "lboard", "pboard", "oboard", "mboard", "demo"]) {
+  for (const id of ["board", "lboard", "pboard", "oboard", "mboard", "demo", "eboard", "xboard"]) {
     const board = document.getElementById(id);
     if (!board) continue;
     const read = () => [...board.children].map(sq => sq.querySelector("img")?.getAttribute("src") || "");
